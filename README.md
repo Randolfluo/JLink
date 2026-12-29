@@ -1,0 +1,51 @@
+# JLink
+
+给暨南大学有线校园网用户的 Windows 原生认证客户端，面向锐捷 6.61 环境。选好账号和网卡后，日常连接从系统托盘完成。**换了 IP，打开网络设置就能单独修改，原密码会保留。**
+
+目前是本地开发版，尚未发布。下图是并排双窗的设计预览，使用虚构账号和示例地址。[查看 Windows 原生网络设置截图](docs/ui/0.1.2-network.png)。
+
+![左侧可选择认证网卡和 IP，右侧显示连接状态与运行日志](docs/ui/side-by-side.png)
+
+## 第一次连接
+
+1. 在 Windows x64 上单独安装 [Npcap](https://npcap.com/)。JLink 不捆绑驱动。连接前请退出其他正在认证的客户端。
+2. 选择一种运行方式。**安装版**按中文向导安装，默认仅为当前用户安装。**单文件版**把 `JLink.exe` 放到固定目录后双击运行。快捷方式、开机启动和启动后自动连接均可选。
+3. 打开「设置 → 账号管理」，添加本人的校园网账号。可临时显示本次输入的密码。打开「网络设置」，选择物理以太网卡，建议先用「自动获取」。
+4. 点击「连接校园网」。认证成功后，程序使用所选网卡的实际 IPv4 向 `baidu.com` 发一组最多 5 次 Ping，日志显示回复数、丢包率和平均延迟。未收到回复时保持认证状态。可另用浏览器确认网页访问。
+5. 关闭面板会返回托盘。要结束程序，右键托盘图标选择「退出」。
+
+两版在**同一台电脑、同一 Windows 用户**下共享配置、Windows 凭据和单实例锁。切换版本前从托盘完全退出。移动 EXE 不会带走密码。若开机启动仍指向旧位置，可在「常规」中确认切换。卸载会保留本机数据，需清除已保存的凭据时先在账号管理中删除对应账号。
+
+配置保存在 `%LOCALAPPDATA%\JLink\settings.json`，含账号名与网卡信息。请勿公开该文件、个人截图或抓包。运行日志只在内存中保留最近 500 条，反馈问题时请只提供脱敏后的事件和版本号。
+
+## 与参考客户端的区别
+
+对比对象是[暨南大学环境定制的 MentoHUST Windows 版本](https://github.com/Hjdd14/mentohust-windows-jnu/tree/4a8a7582d14e81a75a89b5fe30edee536cc71bb9)。对比依据见[源码核对记录](docs/reference.md)。
+
+| 日常操作 | MentoHUST Windows 参考版 | JLink |
+| --- | --- | --- |
+| 更改认证 IP | 用户名、密码和 IP 在同一账号项中编辑 | 单独修改，自动读取或手动指定，不改 Windows 网络设置 |
+| 保存密码 | 配置文件中保存可逆编码 | 使用 Windows 凭据管理器，编辑账号时默认保留 |
+| 选择网卡 | 通过 pcap 枚举，排除环回 | 列出支持 IPv4 的物理以太网和 Wi-Fi，原选择失效时提示重选 |
+| 查看连接情况 | 主窗口可展开运行日志 | 托盘快捷面板和设置双窗共享日志，分开显示认证和外网检测结果 |
+
+## 实测范围
+
+Windows 11 x64 上，0.1.3 已在一处暨南大学有线接入点通过真实认证和 HTTPS 访问。0.1.4 新增的有线 Ping 和原生日志控件已分别验证，完整登录联动、长期保活及其他接入点仍待验证。**Windows 10 未实测。** 可列出 Wi-Fi 网卡不代表已验证无线认证。详见[实测记录](docs/desktop.md)和[手动验收](docs/manual-check.md)。
+
+## 从源码构建
+
+准备 Rust Stable（`x86_64-pc-windows-msvc`）、Visual Studio C++ 构建工具、Windows SDK 和 PowerShell 7。在项目根目录执行以下命令。首次拉取依赖需要联网，默认测试使用离线模拟，不发起校园网认证。
+
+~~~powershell
+cargo fetch --locked
+./installer/check.ps1
+~~~
+
+生成的程序位于 `target/release/jlink.exe`。制作安装包还需要带简体中文语言文件的 [Inno Setup](https://jrsoftware.org/inno-setup/downloads)。参阅[打包与标签发布](installer/README.md)。
+
+## 许可与致谢
+
+JLink 自有代码采用 [MIT 许可证](LICENSE)。再分发时请保留版权与许可声明。依赖项遵循各自的[第三方许可](assets/third-party.txt)。两版均可在 PowerShell 运行 `.\JLink.exe --notices | Out-Host` 查看完整声明。
+
+感谢 MentoHUST 原作者及 [Hjdd14/mentohust-windows-jnu](https://github.com/Hjdd14/mentohust-windows-jnu) 维护者。JLink 参考了原客户端的功能行为与兼容性设计，使用 Rust 与 Win32 独立实现。构建和发行不包含参考源码、图标或专有数据模板。JLink 的 MIT 许可证不适用于参考项目或 Npcap。安装程序使用 Inno Setup。详见[参考来源](ref/README.md)和[公开前检查](docs/public-review.md)。
