@@ -1,6 +1,6 @@
 # Windows x64 双版本构建与验收
 
-0.1.4 生成两份本地开发产物，均未签名或正式发布。
+当前源码版本为 0.1.4。[GitHub Releases](https://github.com/Randolfluo/JLink/releases) 暂无正式版本。运行下方默认构建命令后，会在本机生成两份未签名的开发产物。仓库不包含这些文件。
 
 - 中文安装包位于 `installer/Output/JLink-0.1.4-dev-x64-Setup.exe`。
 - 单文件免安装版位于 `installer/Output/JLink-0.1.4-dev-x64/JLink.exe`，只需这一个 EXE。不要将免安装版放入已由安装器管理的目录。
@@ -16,18 +16,17 @@
 
 ~~~powershell
 ./installer/build.ps1
-./installer/smoke.ps1
 ~~~
 
 构建脚本使用 cargo metadata 核对锁定版本、许可证和[声明全文](../assets/third-party.txt)，编译本地 target/release，检查 EXE 版本资源，使用同一个程序生成安装包和免安装版。输出对象包含 Setup 和 Standalone 路径。更新依赖时先核实许可，再运行 `./installer/build.ps1 -RefreshNotices` 并审阅差异。当前清单均提供 MIT 选项，unicode-ident 另附 Unicode-3.0。版本来自 Cargo.toml，升级版本时同步修改 assets/windows.rc。安装输出和编译工具不得进入 Git。
 
-安装版另附 JLink-LICENSE.txt（[项目 MIT 许可](../LICENSE)）和 JLink-Notices.txt（第三方声明）。两版主程序均内嵌这两份全文。在程序所在目录用 PowerShell 执行 `.\JLink.exe --notices | Out-Host` 可查看声明。该命令输出后退出，跳过界面、个人配置和网络初始化。首次提交之前生成的旧包缺少项目许可，请从当前源码重新构建。
+安装版另附 JLink-LICENSE.txt（[项目 MIT 许可](../LICENSE)）和 JLink-Notices.txt（第三方声明）。两版主程序均内嵌这两份全文。在程序所在目录用 PowerShell 执行 `.\JLink.exe --notices | Out-Host` 可查看声明。该命令输出后退出，跳过界面、个人配置和网络初始化。加入 MIT 许可前生成的旧包缺少项目许可，请从当前源码重新构建。
 
 ## 持续检查与标签发布
 
-[CI 工作流](../.github/workflows/ci.yml)在分支推送和拉取请求时以只读权限检查 Windows x64 MSVC。Rust Stable 拉取锁定依赖后，运行 [check.ps1](check.ps1) 做格式、Clippy、默认离线测试和 Release 构建。不会访问日常账号或发起认证。
+[CI 工作流](../.github/workflows/ci.yml)在分支推送和拉取请求时以只读权限检查 Windows x64 MSVC。Rust Stable 拉取锁定依赖后，运行 [check.ps1](check.ps1) 做格式、Clippy、默认离线测试和 Release 优化构建。[首次推送的 Windows CI](https://github.com/Randolfluo/JLink/actions/runs/52456338564) 已通过。该工作流不发起认证、不打包、不上传程序，也不创建 GitHub Release。
 
-[发布工作流](../.github/workflows/release.yml)只处理新建的 `v主版本.次版本.修订号` 标签。标签内容必须与 Cargo.toml 完全对应。首次正式版本尚未决定。发布前要确认仓库可见性、项目许可、版本、[版本说明模板](notes.md)以及目标提交。仅在明确授权后才可推送标签，推送匹配标签将自动发布。建议在 GitHub 上用标签规则限制谁能创建或移动发布标签。
+[发布工作流](../.github/workflows/release.yml)只处理新建的 `v主版本.次版本.修订号` 标签，数字版本必须与 Cargo.toml 完全对应。已完成[本地打包演练](../docs/desktop.md)，尚未在 GitHub 上执行发布流程。首发版本、[版本说明](notes.md)和目标提交仍需确认。**推送符合条件的新标签会在检查通过后自动发布，需事先取得发布授权。**
 
 发布构建在只读 Windows 作业中核对 Inno Setup 7.1.1 x64 的 SHA-256 和签名，加载简体中文语言文件。再次执行全部 CI 检查，使用同一份 Release 生成安装包和单文件版。未签名文件只通过校验值核对一致性。仅最后的发布作业拥有仓库内容写权限，该作业不检出源码，不运行下载的程序。它重新计算校验和，确认远端标签仍指向已构建提交，再通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 发布，不自动补建标签。
 

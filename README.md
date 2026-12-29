@@ -2,7 +2,9 @@
 
 给暨南大学有线校园网用户的 Windows 原生认证客户端，面向锐捷 6.61 环境。选好账号和网卡后，日常连接从系统托盘完成。**换了 IP，打开网络设置就能单独修改，原密码会保留。**
 
-目前是本地开发版，尚未发布。下图是并排双窗的设计预览，使用虚构账号和示例地址。[查看 Windows 原生网络设置截图](docs/ui/0.1.2-network.png)。
+**当前为 0.1.4 开发版。** [源码已公开](https://github.com/Randolfluo/JLink)，[GitHub Releases](https://github.com/Randolfluo/JLink/releases) 暂无安装包或单文件程序。现在试用需[从源码构建](#从源码构建)。
+
+下图是并排双窗的设计预览，使用虚构账号和示例地址。[查看 Windows 原生网络设置截图](docs/ui/0.1.2-network.png)。
 
 ![左侧可选择认证网卡和 IP，右侧显示连接状态与运行日志](docs/ui/side-by-side.png)
 
@@ -35,17 +37,19 @@ Windows 11 x64 上，0.1.3 已在一处暨南大学有线接入点通过真实�
 
 ## 从源码构建
 
-准备 Rust Stable（`x86_64-pc-windows-msvc`）、Visual Studio C++ 构建工具、Windows SDK 和 PowerShell 7。在项目根目录执行以下命令。首次拉取依赖需要联网，默认测试使用离线模拟，不发起校园网认证。
+准备 Git、Rust Stable（`x86_64-pc-windows-msvc`）、Visual Studio C++ 构建工具、Windows SDK 和 PowerShell 7。首次获取源码和依赖需要联网。已有源码时直接在项目根目录从 `cargo fetch` 开始。
 
 ~~~powershell
+git clone https://github.com/Randolfluo/JLink.git
+Set-Location JLink
 cargo fetch --locked
 ./installer/check.ps1
 ~~~
 
-生成的程序位于 `target/release/jlink.exe`。制作安装包还需要带简体中文语言文件的 [Inno Setup](https://jrsoftware.org/inno-setup/downloads)。参阅[打包与标签发布](installer/README.md)。
+生成的程序位于 `target/release/jlink.exe`。[Windows CI](https://github.com/Randolfluo/JLink/actions/workflows/ci.yml) 使用同一检查脚本，执行格式检查、Clippy、离线测试和优化构建，不发起校园网认证。制作安装包还需要带简体中文语言文件的 [Inno Setup](https://jrsoftware.org/inno-setup/downloads)。参阅[打包说明](installer/README.md)和[开发进度](docs/status.md)。
 
 ## 许可与致谢
 
 JLink 自有代码采用 [MIT 许可证](LICENSE)。再分发时请保留版权与许可声明。依赖项遵循各自的[第三方许可](assets/third-party.txt)。两版均可在 PowerShell 运行 `.\JLink.exe --notices | Out-Host` 查看完整声明。
 
-感谢 MentoHUST 原作者及 [Hjdd14/mentohust-windows-jnu](https://github.com/Hjdd14/mentohust-windows-jnu) 维护者。JLink 参考了原客户端的功能行为与兼容性设计，使用 Rust 与 Win32 独立实现。构建和发行不包含参考源码、图标或专有数据模板。JLink 的 MIT 许可证不适用于参考项目或 Npcap。安装程序使用 Inno Setup。详见[参考来源](ref/README.md)和[公开前检查](docs/public-review.md)。
+感谢 MentoHUST 原作者及 [Hjdd14/mentohust-windows-jnu](https://github.com/Hjdd14/mentohust-windows-jnu) 维护者。JLink 参考了原客户端的功能行为与兼容性设计，使用 Rust 与 Win32 独立实现。构建和发行不包含参考源码、图标或专有数据模板。JLink 的 MIT 许可证不适用于参考项目或 Npcap。安装程序使用 Inno Setup。详见[参考来源](ref/README.md)和[首次公开审查](docs/public-review.md)。

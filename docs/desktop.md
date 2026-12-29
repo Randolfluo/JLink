@@ -1,6 +1,12 @@
-# JLink 0.1.4 · 原生开发版验证
+# JLink 原生开发版验证 · 截至 0.1.4
 
-2026-12-27，Windows 11 x64 build 26200，Rust Stable 1.98.1，x86_64-pc-windows-msvc，静态 CRT，Release。自动化测试使用虚构账号和不可用网卡。用户另行授权的本机有线测试与自动化分开，客户端沿用已选账号。未修改 Windows 网络配置，未清空工作集。
+本地验证平台为 Windows 11 x64 build 26200、Rust Stable 1.98.1、x86_64-pc-windows-msvc，性能采样使用静态 CRT 的 Release 优化构建。自动化测试使用虚构账号和不可用网卡。2026-12-27 的本机有线测试由用户另行授权，客户端沿用已选账号。未修改 Windows 网络配置，未清空工作集。
+
+## 2026-12-29 · 首次 GitHub Actions 验证
+
+公开仓库 `main` 上的 [`6895ff7`](https://github.com/Randolfluo/JLink/commit/6895ff73bf7a5981a20503e2e6fc8b1f8f3ed122) 触发了[首次 Windows CI](https://github.com/Randolfluo/JLink/actions/runs/52456338564)。`windows-2025` 运行器成功检出源码、准备 Rust Stable 和锁定依赖，并通过 [check.ps1](../installer/check.ps1) 的格式、Clippy、默认离线测试和优化构建检查。
+
+该作业未执行桌面交互、实网认证、Inno Setup 打包或 GitHub 发布。下列产物大小与哈希均来自本地演练。
 
 ## 2026-12-29 · 首次提交的 MIT 许可验证
 
@@ -59,12 +65,12 @@
 
 ## 离线验证命令
 
-在独立 JLink 根目录执行以下命令。运行桌面测试前先退出日常实例。脚本拒绝替已有实例执行操作。
+在 JLink 根目录按[构建说明](../README.md#从源码构建)准备依赖。运行 `./installer/check.ps1` 可复现 CI 的本地检查。
+
+以下为可按需单独执行的 Windows 专项测试。前两条分别临时创建并清除一条测试凭据和一个测试注册表子键。安装脚本会实际安装和卸载测试副本，先检查[隔离条件](../installer/README.md#离线验收条件)。运行安装或桌面测试前需退出日常实例。
 
 ~~~powershell
-cargo fmt --check
-cargo clippy --locked --offline --all-targets -- -D warnings
-cargo test --locked --offline
+cargo test --locked --offline --lib vault::tests::windows_roundtrip -- --ignored --exact
 cargo test --locked --offline --bin jlink startup::tests::isolated_path_switch -- --ignored --exact
 ./installer/smoke.ps1
 ./tests/desktop.ps1 -Cycles 30 -IdleSeconds 16 -Pictures -CheckPhysical
@@ -182,4 +188,4 @@ cargo test --locked --offline --bin jlink startup::tests::isolated_path_switch -
 
 ## 验证限制
 
-针对 JLink 的线程性能计数器返回 CounterApiError，GPU Engine 未得到可用样本。没有可信的 GPU 占用或唤醒频率读数，不能按零处理。线程上下文切换也无法直接代替唤醒次数。早期版本仅有离线数据。0.1.3 的真实认证、驱动收发和已连接托盘短样本见顶部。未做长时间驻留。后续实网测试按[手动清单](manual-check.md)执行。Windows 10 未验证。
+针对 JLink 的线程性能计数器返回 CounterApiError，GPU Engine 未得到可用样本。没有可信的 GPU 占用或唤醒频率读数，不能按零处理。线程上下文切换也无法直接代替唤醒次数。早期版本仅有离线数据。[0.1.3 有线实测与交付](#013-有线实测与交付)记录了真实认证、驱动收发和已连接托盘短样本。未做长时间驻留。后续实网测试按[手动清单](manual-check.md)执行。Windows 10 未验证。

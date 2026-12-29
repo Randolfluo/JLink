@@ -10,7 +10,7 @@
 
 ## Git 与工作目录
 
-- main 是唯一长期分支。main 上开始改动前建单任务分支；已有工作分支续作同一任务，其他情况先确认基线。不得擅自 commit、push、合并、创建 PR 或绑定远端，禁止 reset、clean、改写历史及删除分支。保留无关更改和暂存内容。获授权后按范围选择文件，git diff --cached --check 通过后用 Conventional Commits。首个提交前 main 仅为默认分支设置，不得通过空提交绕开授权。
+- [公开仓库](https://github.com/Randolfluo/JLink)的默认分支 main 是唯一长期分支。main 上开始改动前建单任务分支。已有工作分支续作同一任务，其他情况先确认基线。不得擅自 commit、push、合并、创建 PR 或绑定远端，禁止 reset、clean、改写历史及删除分支。保留无关更改和暂存内容。获授权后按范围选择文件，git diff --cached --check 通过后用 Conventional Commits。普通分支推送运行 Windows CI。推送匹配的版本标签会触发[发布工作流](.github/workflows/release.yml)，需单独获得发布授权。
 - 本地排除 .agent-work/、git-worktree/、.codegraph/。临时资料进 .agent-work/tmp/<task>/，工具数据进 .agent-work/tooling/<tool>/<task>/。计划按任务分目录。不得提交参考快照、配置、凭据、抓包、日志、构建和打包输出。CodeGraph 优先，修改代码后交付前同步一次。
 - Rust 2024，先用标准库与已有模块。新增依赖说明必要性、许可及成本，固定 Cargo.lock，尽量离线构建，保留增量缓存。unsafe 限平台边界，说明安全约束。生产路径避免 panic，错误须可定位且不泄密。回调不能阻塞 UI。
 - 不读原客户端个人数据，不记录账号、密码、令牌、网卡标识或原始报文。密码只进系统凭据管理器，普通配置与安装目录分开。诊断限量、脱敏。不得改系统 IP、DHCP、DNS、ARP、路由、虚拟网卡或自启状态，用户主动选择的自启选项除外。真实校园网认证另行授权，自动化仅离线或隔离的虚构数据。
