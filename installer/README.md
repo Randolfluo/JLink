@@ -1,9 +1,9 @@
 # Windows x64 双版本构建与验收
 
-当前源码版本为 0.1.4。[GitHub Releases](https://github.com/Randolfluo/JLink/releases) 暂无正式版本。运行下方默认构建命令后，会在本机生成两份未签名的开发产物。仓库不包含这些文件。
+当前源码版本为 0.2.0 公开预览版。默认构建生成两份未签名的本地产物。仓库不包含这些文件。对外分发的文件名见下方清单，以 [GitHub Releases](https://github.com/Randolfluo/JLink/releases) 为准。
 
-- 中文安装包位于 `installer/Output/JLink-0.1.4-dev-x64-Setup.exe`。
-- 单文件免安装版位于 `installer/Output/JLink-0.1.4-dev-x64/JLink.exe`，只需这一个 EXE。不要将免安装版放入已由安装器管理的目录。
+- 中文安装包位于 `installer/Output/JLink-0.2.0-preview-x64-Setup.exe`。
+- 单文件免安装版位于 `installer/Output/JLink-0.2.0-preview-x64/JLink.exe`，只需这一个 EXE。不要将免安装版放入已由安装器管理的目录。
 - 两者共享当前 Windows 用户的本机配置及凭据。两种入口属于同一个应用，不支持在同一桌面会话中同时常驻。详情见[使用说明](../README.md)。
 
 使用 [Inno Setup](https://jrsoftware.org/isdl.php) 7.1.1 编译，验证过安装工具签名，编译器仅解压在忽略目录。项目未捆绑 Npcap、浏览器或 VC 安装器。
@@ -26,7 +26,9 @@
 
 [CI 工作流](../.github/workflows/ci.yml)在分支推送和拉取请求时以只读权限检查 Windows x64 MSVC。Rust Stable 拉取锁定依赖后，运行 [check.ps1](check.ps1) 做格式、Clippy、默认离线测试和 Release 优化构建。[首次推送的 Windows CI](https://github.com/Randolfluo/JLink/actions/runs/52456338564) 已通过。该工作流不发起认证、不打包、不上传程序，也不创建 GitHub Release。
 
-[发布工作流](../.github/workflows/release.yml)只处理新建的 `v主版本.次版本.修订号` 标签，数字版本必须与 Cargo.toml 完全对应。已完成[本地打包演练](../docs/desktop.md)，尚未在 GitHub 上执行发布流程。首发版本、[版本说明](notes.md)和目标提交仍需确认。**推送符合条件的新标签会在检查通过后自动发布，需事先取得发布授权。**
+[发布工作流](../.github/workflows/release.yml)只处理新建的 `v主版本.次版本.修订号` 标签，数字版本必须与 Cargo.toml 完全对应。首个预览版使用 `v0.2.0`。当前工作流统一传入 `--prerelease --latest=false`，标为公开预览版，不设为 Latest。以后转为稳定版时需同步调整工作流、版本资源、预览文案和对应断言。
+
+**推送符合条件的新标签会在检查通过后自动公开发布。** 请先确认目标提交、[版本说明](notes.md)和发布授权。[本地打包演练](../docs/desktop.md)不创建标签，也不触发 GitHub 发布。
 
 发布构建在只读 Windows 作业中核对 Inno Setup 7.1.1 x64 的 SHA-256 和签名，加载简体中文语言文件。再次执行全部 CI 检查，使用同一份 Release 生成安装包和单文件版。未签名文件只通过校验值核对一致性。仅最后的发布作业拥有仓库内容写权限，该作业不检出源码，不运行下载的程序。它重新计算校验和，确认远端标签仍指向已构建提交，再通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 发布，不自动补建标签。
 
@@ -62,6 +64,14 @@ $version = ($meta.packages | Where-Object name -eq 'jlink').version
 - 准备安装页显示 64 位 Npcap DLL 检测结果，缺少时可在完成页选择官网。运行期还会检查驱动打开与权限。
 - 安装器在目标已有 jlink.exe 且没有 unins000.dat 时拒绝覆盖，避免把独立 EXE 纳入卸载范围。正常通过 Windows 已安装的应用卸载。如当前用户的卸载项父键明确返回拒绝访问，安装器通过 [CreateUninstallRegKey 条件](https://jrsoftware.org/ishelp/topic_setup_createuninstallregkey.htm) 跳过注册，显示中文说明，保留安装目录下的 unins000.exe。不会提权或更改访问控制。安装目录本身仍需可写。此时升级请选相同目录。
 - 卸载不删除账号设置和凭据。需要清空账号时请先从客户端删除。
+
+## 2026-12-31 · 0.2.0 预览版验收
+
+Windows 11 x64 普通权限下，使用独立临时目录、虚构账号和随机测试凭据。默认构建与本次标签演练生成的两组 EXE 分别逐字节一致，见[实测数据](../docs/desktop.md)。向已有单文件的目录安装返回 7，原文件未变。首次安装、同版本覆盖、卸载均返回 0。卸载登记正常，两份许可证文本与源文件一致。三轮双向切换、单实例、账号与 IP 独立编辑、凭据读回与清理均通过。
+
+另做一次跨版本验收。从 `main` 的 `4f1b50c` 重新构建 0.1.4，在新目录安装，用隔离配置改名并保存手动 IP。退出后在同一目录运行本轮 0.2.0 安装包。安装前后配置哈希不变，注册的名称与版本更新为「JLink 0.2.0 预览版」，安装文件与新版单文件哈希一致。新版读回原选择和手动 IP，切回自动后另一版同步。卸载后保留配置和独立 EXE，虚构密码仍可读，随后由测试清理。旧版安装、升级、卸载均返回 0，未改动实际启动项。
+
+跨版本验收复用现有切换测试并在本地补充两版安装步骤，未纳入默认 CI。未验证真实登录启动、快捷方式、真实凭据迁移或不同 Windows 用户间的切换。
 
 ## 2026-12-27 · 0.1.4 外网检测日志
 

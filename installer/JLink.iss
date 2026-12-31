@@ -2,11 +2,7 @@
   #error Build with installer/build.ps1
 #endif
 
-#ifdef PublicBuild
-  #define Edition ""
-#else
-  #define Edition " 开发版"
-#endif
+#define Edition " 预览版"
 
 [Setup]
 AppId=JLink.Client
@@ -14,7 +10,7 @@ CreateUninstallRegKey=CanRegister
 AppName=JLink
 AppVersion={#AppVersion}
 AppVerName=JLink {#AppVersion}{#Edition}
-UninstallDisplayName=JLink {#AppVersion}
+UninstallDisplayName=JLink {#AppVersion}{#Edition}
 UninstallDisplayIcon={app}\jlink.exe
 DefaultDirName={%LOCALAPPDATA}\Programs\JLink
 PrivilegesRequired=lowest
@@ -29,10 +25,11 @@ WizardStyle=modern
 Compression=lzma2/fast
 SolidCompression=yes
 OutputDir=Output
-OutputBaseFilename=JLink-{#AppVersion}-dev-x64-Setup
+OutputBaseFilename=JLink-{#AppVersion}-preview-x64-Setup
 ChangesAssociations=no
 UsePreviousTasks=no
 VersionInfoVersion={#AppVersion}.0
+VersionInfoDescription=JLink {#AppVersion}{#Edition}
 VersionInfoProductName=JLink
 
 [Languages]

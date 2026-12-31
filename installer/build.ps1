@@ -44,9 +44,9 @@ if ($forTag) {
     $stem = "JLink-$version-x64-Setup"
     $setup = Join-Path $dist "$stem.exe"
     $standalone = Join-Path $dist 'JLink.exe'
-    $options += @('--define=PublicBuild=1', "--output-dir=$dist", "--output-filename=$stem")
+    $options += @("--output-dir=$dist", "--output-filename=$stem")
 } else {
-    $stem = "JLink-$version-dev-x64"
+    $stem = "JLink-$version-preview-x64"
     $setup = Join-Path $PSScriptRoot "Output/$stem-Setup.exe"
     $standalone = Join-Path $PSScriptRoot "Output/$stem/JLink.exe"
 }

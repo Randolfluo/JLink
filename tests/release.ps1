@@ -29,9 +29,14 @@ if ($source -ne (Get-FileHash -LiteralPath dist/JLink.exe).Hash) { throw 'Unexpe
 foreach ($file in @('JLink.exe', $setup)) {
     $info = [Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path -LiteralPath "dist/$file"))
     if ($info.ProductVersion.Trim() -cne $version) { throw 'Product version mismatch' }
+    if ($file -eq $setup -and $info.FileDescription.Trim() -cne "JLink $version 预览版") {
+        throw 'Installer preview label mismatch'
+    }
 }
 $template = Get-Content -LiteralPath installer/notes.md -Raw
-if ((Get-Content -LiteralPath dist/RELEASE-NOTES.md -Raw) -cne $template.Replace('{{VERSION}}', $version)) {
+$notes = Get-Content -LiteralPath dist/RELEASE-NOTES.md -Raw
+if ($notes -cne $template.Replace('{{VERSION}}', $version) -or
+    !$notes.Contains("JLink v$version 公开预览版") -or !$notes.Contains($setup)) {
     throw 'Release notes differ from the reviewed template'
 }
 # The verified single-file binary handles --notices before GUI and profile initialization.

@@ -39,7 +39,9 @@ cargo --config $toml build --release --locked --offline
 if ($LASTEXITCODE) { throw 'Release build failed' }
 $exe = Join-Path $root 'target/release/jlink.exe'
 $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
-if ($info.ProductVersion.Trim() -cne $version -or $info.FileVersion.Trim() -cne $version) {
+if ($info.ProductVersion.Trim() -cne $version -or $info.FileVersion.Trim() -cne $version -or
+    $info.ProductVersionRaw -ne [version]"$version.0" -or $info.FileVersionRaw -ne [version]"$version.0") {
     throw 'Check assets/windows.rc version'
 }
+if (!$info.IsPreRelease) { throw 'Expected a preview executable' }
 & "$PSScriptRoot/audit-binary.ps1" -Path $exe

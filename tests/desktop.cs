@@ -295,6 +295,9 @@ public static class NativeTest {
         Click(p,108);
         Wait(()=>GetDlgItem(p,110)==IntPtr.Zero,"clear prefs");
         Wait(()=>GetDlgItem(w,110)==IntPtr.Zero,"clear panel");
+        Click(p,206);
+        Wait(()=>GetDlgItem(p,108)==IntPtr.Zero && GetDlgItem(p,210)!=IntPtr.Zero,"about page");
+        snap(p,"about");
         Post(p,0x100,27);Wait(()=>!IsWindowVisible(p) && GetDlgItem(p,211)==IntPtr.Zero,"esc settings");
         if(GetDlgItem(p,218)!=IntPtr.Zero)throw new Exception("password field retained");
         var height=Box(w)[3];

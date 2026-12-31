@@ -83,7 +83,7 @@ jobs:
         with:
           name: jlink-release
           path: dist
-      - name: Verify files and publish only for the original tag
+      - name: Verify files and publish a pre-release only for the original tag
         shell: bash
         working-directory: dist
         env:
@@ -105,5 +105,6 @@ jobs:
           current=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$GITHUB_REF_NAME" --jq .sha)
           [[ "$current" == "$SOURCE_COMMIT" ]]
           gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
-            --title "JLink $GITHUB_REF_NAME" --notes-file RELEASE-NOTES.md \
+            --prerelease --latest=false --title "JLink $GITHUB_REF_NAME · 公开预览版" \
+            --notes-file RELEASE-NOTES.md \
             JLink.exe "$setup" SHA256SUMS.txt RELEASE-NOTES.md

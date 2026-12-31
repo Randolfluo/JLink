@@ -562,7 +562,7 @@ pub fn settings(ui: &Ui, w: i32, h: i32) -> Scene {
             );
             s.text(
                 [x, 118, width, 25],
-                "Windows 校园网客户端 · 开发版",
+                "Windows 校园网客户端 · 预览版",
                 INK,
                 14,
             );
