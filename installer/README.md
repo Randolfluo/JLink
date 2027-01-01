@@ -32,6 +32,8 @@
 
 发布构建在只读 Windows 作业中核对 Inno Setup 7.1.1 x64 的 SHA-256 和签名，加载简体中文语言文件。再次执行全部 CI 检查，使用同一份 Release 生成安装包和单文件版。未签名文件只通过校验值核对一致性。仅最后的发布作业拥有仓库内容写权限，该作业不检出源码，不运行下载的程序。它重新计算校验和，确认远端标签仍指向已构建提交，再通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 发布，不自动补建标签。
 
+发布前通过 `commits/refs/tags/<标签名>` 解析远端标签，比较目标提交与打包提交。对于附注标签，标签对象与提交的 SHA 不同。普通 CI 使用[离线测试](../tests/release-tag.sh)模拟 GitHub CLI，检查正常预发布、标签移动、查询失败及附件被修改四种情况。可在仓库根目录用 Git Bash 运行 `bash tests/release-tag.sh` 复测。
+
 本地可用以下命令演练。请在没有 `dist/` 目录的干净工作区里运行。命令只生成本地文件，无需创建标签或配置 Git 远端。若目标已存在会停止，以免覆盖旧文件。
 
 ~~~powershell

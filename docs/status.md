@@ -1,4 +1,4 @@
-# 开发进度 · 2026-12-31
+# 开发进度 · 2027-01-01
 
 [JLink](https://github.com/Randolfluo/JLink) 已按 [MIT 许可证](../LICENSE) 公开源码。首个公开预览版为 [v0.2.0](https://github.com/Randolfluo/JLink/releases/tag/v0.2.0)。用户已手动确认候选程序的校园网认证和 Ping 日志正常。
 
@@ -9,6 +9,7 @@
 | 首次公开 | [初始提交 `6895ff7`](https://github.com/Randolfluo/JLink/commit/6895ff73bf7a5981a20503e2e6fc8b1f8f3ed122) 包含 [66 个已审查文件](public-review.md)。默认分支为 `main`，本地 `main` 跟踪 `origin/main`。初始工作分支 `feat/client` 已删除。 |
 | 分支检查 | [首次 Windows CI](https://github.com/Randolfluo/JLink/actions/runs/52456338564) 通过。GitHub 的 Windows x64 MSVC 运行器完成了源码检出、Rust Stable 准备、格式检查、Clippy、默认离线测试和 Release 优化构建。 |
 | 安装与发布 | [本地打包演练](desktop.md) 已生成 0.2.0 中文安装包、单文件程序、校验清单与版本说明。普通 CI 不分发产物。[标签发布工作流](../.github/workflows/release.yml) 配置为 Pre-release，不设为 Latest。[查看发布运行记录](https://github.com/Randolfluo/JLink/actions/workflows/release.yml)。 |
+| 首发与修复 | [v0.2.0 的打包作业](https://github.com/Randolfluo/JLink/actions/runs/52905695219)成功，自动发布因标签查询返回 422 中止。核对原标签与 CI 产物后已用同一批附件完成预发布。后续工作流改用完整标签引用，已通过现有标签的只读查询和[离线回归](../tests/release-tag.sh)。本次修复未重新发行。 |
 
 ## 阶段状态
 
